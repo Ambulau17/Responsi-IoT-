@@ -1,0 +1,80 @@
+#include <WiFi.h>
+
+// =======================
+// WIFI CONFIG
+// =======================
+const char* ssid = "NAMA_WIFI_KAMU";
+const char* password = "PASSWORD_WIFI_KAMU";
+
+// =======================
+// PIN SETUP
+// =======================
+#define TRIG_PIN 33
+#define ECHO_PIN 32
+#define FLAME_PIN 34   // Flame sensor output (digital)
+
+long duration;
+float distance;
+
+void setup() {
+  Serial.begin(115200);
+
+  // Ultrasonic Pins
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+
+  // Flame Sensor Pin
+  pinMode(FLAME_PIN, INPUT);
+
+  // WiFi Connect
+  Serial.println("Menghubungkan ke WiFi...");
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nWiFi Terhubung!");
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+  // =======================
+  // BACA ULTRASONIK
+  // =======================
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  duration = pulseIn(ECHO_PIN, HIGH);
+  distance = duration * 0.034 / 2;  // Rumus jarak (cm)
+
+  // =======================
+  // BACA FLAME SENSOR
+  // =======================
+  int flameValue = digitalRead(FLAME_PIN);
+  bool apiTerdeteksi = (flameValue == LOW); 
+  // NOTE: Banyak flame sensor output LOW ketika ada api
+
+  // =======================
+  // TAMPILKAN DI SERIAL
+  // =======================
+  Serial.print("Jarak Ultrasonik: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  Serial.print("Status Api: ");
+  if (apiTerdeteksi) {
+    Serial.println("🔥 API TERDETEKSI!");
+  } else {
+    Serial.println("Tidak ada api");
+  }
+
+  Serial.println("-----------------------");
+  delay(500);
+}
